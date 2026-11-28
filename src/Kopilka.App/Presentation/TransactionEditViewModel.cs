@@ -27,7 +27,8 @@ public sealed class TransactionEditViewModel : ViewModelBase
         IAccountRepository accounts,
         ICategoryRepository categories,
         ITransactionRepository transactions,
-        IClock clock)
+        IClock clock,
+        long? defaultAccountId = null)
     {
         _transactions = transactions;
         _clock = clock;
@@ -39,7 +40,10 @@ public sealed class TransactionEditViewModel : ViewModelBase
             .Select(c => new CategoryPick(c.Id, c.Name, c.Kind))
             .ToList();
 
-        SelectedAccount = Accounts.FirstOrDefault();
+        // Счёт по умолчанию из настроек; если он не задан или такой
+        // счёт удалён, берётся первый — диалог обязан открыться.
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Id == defaultAccountId)
+            ?? Accounts.FirstOrDefault();
         SelectedDate = clock.Now.Date;
     }
 

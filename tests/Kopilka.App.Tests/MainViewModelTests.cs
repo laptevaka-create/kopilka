@@ -205,6 +205,10 @@ public class MainViewModelTests
         {
         }
 
+        public void ShowSettings()
+        {
+        }
+
         public bool Confirm(string title, string message) => true;
     }
 }

@@ -1,0 +1,36 @@
+<Window x:Class="Kopilka.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки"
+        Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock Text="Счёт по умолчанию" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Text="Этот счёт подставляется в диалоге новой транзакции."
+                   FontSize="12" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ComboBox ItemsSource="{Binding Accounts}"
+                  SelectedItem="{Binding SelectedAccount}"
+                  DisplayMemberPath="Name"
+                  Margin="0,0,0,8" />
+        <Button Content="Сохранить" Command="{Binding ApplyCommand}"
+                Padding="10,4" MinWidth="110" HorizontalAlignment="Left" Margin="0,0,0,16" />
+
+        <TextBlock Text="{Binding StatusText}"
+                   TextWrapping="Wrap" Foreground="#1E7B34" Margin="0,0,0,16" />
+
+        <Separator Margin="0,0,0,12" />
+
+        <TextBlock Text="Удаление данных" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Text="Все транзакции, бюджеты, шаблоны и настройки будут стёрты без возможности восстановления. Справочники вернутся к предустановленным: «Наличные», «Карта» и шесть категорий."
+                   FontSize="12" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <Button Content="Удалить все данные"
+                Command="{Binding EraseAllDataCommand}"
+                Foreground="#B00020" Padding="10,4" MinWidth="170"
+                HorizontalAlignment="Left" Margin="0,0,0,16" />
+
+        <Button Content="Закрыть" IsCancel="True"
+                Padding="10,4" MinWidth="110" HorizontalAlignment="Right" />
+    </StackPanel>
+</Window>

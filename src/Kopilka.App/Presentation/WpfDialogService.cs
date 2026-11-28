@@ -1,13 +1,16 @@
+using System.Globalization;
 using System.Windows;
 using Kopilka.Core.Data;
+using Kopilka.Core.Domain;
 using Kopilka.Core.Time;
 
 namespace Kopilka.App.Presentation;
 
 /// <summary>
 /// WPF-реализация сервиса диалогов: окна добавления и редактирования
-/// транзакции, справочник категорий, подтверждение. Модели представления
-/// знают только интерфейс, поэтому в тестах сервис подменяется.
+/// транзакции, справочники, бюджеты, шаблоны, отчёты, настройки,
+/// подтверждение. Модели представления знают только интерфейс,
+/// поэтому в тестах сервис подменяется.
 /// </summary>
 public sealed class WpfDialogService : IDialogService
 {
@@ -16,6 +19,8 @@ public sealed class WpfDialogService : IDialogService
     private readonly ITransactionRepository _transactions;
     private readonly IBudgetRepository _budgets;
     private readonly IRecurringPaymentRepository _recurringPayments;
+    private readonly ISettingsRepository _settings;
+    private readonly IDataEraser _eraser;
     private readonly IClock _clock;
 
     public WpfDialogService(
@@ -24,6 +29,8 @@ public sealed class WpfDialogService : IDialogService
         ITransactionRepository transactions,
         IBudgetRepository budgets,
         IRecurringPaymentRepository recurringPayments,
+        ISettingsRepository settings,
+        IDataEraser eraser,
         IClock clock)
     {
         _accounts = accounts;
@@ -31,15 +38,26 @@ public sealed class WpfDialogService : IDialogService
         _transactions = transactions;
         _budgets = budgets;
         _recurringPayments = recurringPayments;
+        _settings = settings;
+        _eraser = eraser;
         _clock = clock;
     }
 
     public bool ShowAddTransaction()
     {
         var viewModel = new TransactionEditViewModel(
-            _accounts, _categories, _transactions, _clock);
+            _accounts, _categories, _transactions, _clock, DefaultAccountId());
 
         return ShowTransactionDialog(viewModel);
+    }
+
+    /// <summary>Счёт по умолчанию из настроек; null — настройка не задана.</summary>
+    private long? DefaultAccountId()
+    {
+        string? raw = _settings.Get(SettingsKeys.DefaultAccountId);
+        return long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id)
+            ? id
+            : null;
     }
 
     public bool ShowEditTransaction(long transactionId)
@@ -83,6 +101,16 @@ public sealed class WpfDialogService : IDialogService
     {
         var viewModel = new RecurringViewModel(_categories, _accounts, _recurringPayments);
         var window = new RecurringWindow(viewModel)
+        {
+            Owner = Application.Current?.MainWindow,
+        };
+        window.ShowDialog();
+    }
+
+    public void ShowSettings()
+    {
+        var viewModel = new SettingsViewModel(_accounts, _settings, _eraser, this);
+        var window = new SettingsWindow(viewModel)
         {
             Owner = Application.Current?.MainWindow,
         };

@@ -53,7 +53,10 @@
                             Padding="12,3" Margin="0,0,8,0" />
                     <Button Content="Импорт CSV"
                             Command="{Binding ImportCsvCommand}"
-                            Padding="12,3" />
+                            Padding="12,3" Margin="0,0,8,0" />
+                    <Button Content="Настройки"
+                            Command="{Binding ShowSettingsCommand}"
+                            MinWidth="100" Padding="12,3" />
                 </StackPanel>
             </StackPanel>
         </Border>

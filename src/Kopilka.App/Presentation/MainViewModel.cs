@@ -73,6 +73,7 @@ public sealed class MainViewModel : ViewModelBase
         ShowCategoriesCommand = new RelayCommand(ShowCategories);
         ShowBudgetsCommand = new RelayCommand(ShowBudgets, () => !IsCustomPeriod);
         ShowRecurringCommand = new RelayCommand(ShowRecurring);
+        ShowSettingsCommand = new RelayCommand(ShowSettings);
         ShowReportCommand = new RelayCommand(ShowMonthReport, () => !IsCustomPeriod);
         ExportCsvCommand = new RelayCommand(ExportCsv, () => !IsCustomPeriod);
         ImportCsvCommand = new RelayCommand(ImportCsv);
@@ -241,6 +242,8 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand ShowBudgetsCommand { get; }
 
     public RelayCommand ShowRecurringCommand { get; }
+
+    public RelayCommand ShowSettingsCommand { get; }
 
     public RelayCommand ShowReportCommand { get; }
 
@@ -451,13 +454,24 @@ public sealed class MainViewModel : ViewModelBase
         _dialogs.ShowCategories();
 
         // Имена и состав категорий могли измениться: обновляем и фильтр.
+        RefreshFilterCategories();
+        Reload();
+    }
+
+    /// <summary>
+    /// Перечитывает варианты фильтра по категориям, сохраняя выбор
+    /// по идентификатору. Выбранная категория могла исчезнуть —
+    /// тогда фильтр возвращается к «Все категории», а не сужает
+    /// журнал по несуществующему id.
+    /// </summary>
+    private void RefreshFilterCategories()
+    {
         long? selectedId = SelectedFilterCategory?.Id;
         RebuildFilterCategories();
         SetProperty(ref _selectedFilterCategory,
             FilterCategories.FirstOrDefault(c => c.Id == selectedId)
             ?? FilterCategories[0],
             nameof(SelectedFilterCategory));
-        Reload();
     }
 
     private void ShowBudgets()
@@ -475,6 +489,16 @@ public sealed class MainViewModel : ViewModelBase
         // В окне могли завести новые шаблоны: их предстоящие даты
         // показанного месяца начисляются сразу, журнал перечитывается.
         AccrueForShownMonth();
+        Reload();
+    }
+
+    private void ShowSettings()
+    {
+        // Настройки могли сменить счёт по умолчанию или стереть
+        // все данные целиком: справочники, фильтр и журнал
+        // перечитываются с нуля.
+        _dialogs.ShowSettings();
+        RefreshFilterCategories();
         Reload();
     }
 

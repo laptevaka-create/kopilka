@@ -27,6 +27,10 @@ internal static class Fakes
 
     public static FakeRecurringAccruer Accruer() => new();
 
+    public static FakeSettingsRepository Settings() => new();
+
+    public static FakeDataEraser Eraser() => new();
+
     /// <summary>Сервис диалогов, всегда отвечающий заданным результатом.</summary>
     public static FakeDialogService Dialog(bool result) => new(result);
 }
@@ -382,6 +386,21 @@ internal sealed class FakeDialogService : IDialogService
         LastErrorMessage = message;
     }
 
+    /// <summary>Сколько раз открывалось окно настроек.</summary>
+    public int SettingsShownCount { get; private set; }
+
+    /// <summary>
+    /// Что «делает» окно настроек при показе: тест имитирует
+    /// изменение данных, чтобы проверить перезагрузку журнала.
+    /// </summary>
+    public Action? OnShowSettings { get; set; }
+
+    public void ShowSettings()
+    {
+        SettingsShownCount++;
+        OnShowSettings?.Invoke();
+    }
+
     public bool Confirm(string title, string message)
     {
         LastConfirmMessage = message;
@@ -413,5 +432,41 @@ internal sealed class FakeRecurringAccruer : IRecurringAccruer
         LastToday = today;
         LastToDate = toDate;
         return Result;
+    }
+}
+
+/// <summary>Фейк настроек: словарь в памяти.</summary>
+internal sealed class FakeSettingsRepository : ISettingsRepository
+{
+    private readonly Dictionary<string, string> _values = new();
+
+    public string? Get(string key) => _values.TryGetValue(key, out string? value) ? value : null;
+
+    public IReadOnlyDictionary<string, string> GetAll() => _values;
+
+    public void Set(string key, string value) => _values[key] = value;
+
+    public bool Remove(string key) => _values.Remove(key);
+}
+
+/// <summary>
+/// Фейк очистки данных: считает вызовы; по желанию — падает
+/// исключением (проверка ветки ошибки в окне настроек).
+/// </summary>
+internal sealed class FakeDataEraser : IDataEraser
+{
+    /// <summary>Сколько раз стирались данные.</summary>
+    public int Calls { get; private set; }
+
+    /// <summary>Если задано — EraseAll бросает это исключение.</summary>
+    public Exception? Failure { get; set; }
+
+    public void EraseAll()
+    {
+        Calls++;
+        if (Failure is not null)
+        {
+            throw Failure;
+        }
     }
 }

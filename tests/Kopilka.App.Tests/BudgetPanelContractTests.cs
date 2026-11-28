@@ -202,6 +202,10 @@ public class BudgetPanelContractTests
         {
         }
 
+        public void ShowSettings()
+        {
+        }
+
         public bool Confirm(string title, string message) => false;
     }
 }

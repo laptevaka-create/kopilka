@@ -148,7 +148,8 @@ Kopilka.sln
 │   │                   kopilka.demo.db
 │   ├── Domain          сущности EF Core: Account, Category,
 │   │                   Transaction, Budget, RecurringPayment,
-│   │                   Setting, DeleteResult
+│   │                   Setting, DeleteResult; SettingsKeys — ключи
+│   │                   настроек (default_account_id)
 │   ├── Engines         BudgetEngine (статусы бюджетов), CsvValidator
 │   │                   (построчная проверка CSV), MoneyParser (разбор
 │   │                   сумм), RecurringEngine (даты начислений)
@@ -156,8 +157,10 @@ Kopilka.sln
 │                       миграции EF Core (InitialCreate + журнал
 │                       __EFMigrationsHistory), фабрика контекста,
 │                       репозитории Ef*: счета, категории,
-│                       транзакции, бюджеты, шаблоны платежей;
-│                       RecurringAccruer — атомарные начисления
+│                       транзакции, бюджеты, шаблоны платежей,
+│                       настройки; RecurringAccruer — атомарные
+│                       начисления; SqliteDataEraser — полное
+│                       удаление данных
 │
 ├── src/Kopilka.App       (net10.0-windows — WPF, оболочка и композиция)
 │   ├── App.xaml.cs     DI-контейнер: регистрация фабрики контекста
@@ -175,12 +178,13 @@ Kopilka.sln
 │                       BudgetsViewModel (лимиты месяца),
 │                       RecurringViewModel (шаблоны платежей),
 │                       ReportViewModel (отчёт месяца),
+│                       SettingsViewModel (настройки, очистка),
 │                       TransactionRowViewModel, BudgetRowViewModel,
 │                       IDialogService / WpfDialogService,
 │                       MainWindow, AddTransactionWindow,
 │                       CategoriesWindow, BudgetsWindow,
 │                       RecurringWindow, ReportWindow,
-│                       CsvImportReportWindow
+│                       SettingsWindow, CsvImportReportWindow
 │
 └── tests/
     ├── Kopilka.Core.Tests  (net10.0, xunit: схема и миграции EF,
@@ -549,9 +553,9 @@ Remove-Item "$env:LOCALAPPDATA\Kopilka\*.db*"
 
 ## Статус
 
-Сейчас: **шаг 6 выполнен**. Решение: `src/Kopilka.Core` (`net10.0`),
-`src/Kopilka.App` (`net10.0-windows`, WPF, `Kopilka.exe`), тесты — 381
-зелёный (171 Core + 210 App).
+Сейчас: **шаг 7 выполнен**. Решение: `src/Kopilka.Core` (`net10.0`),
+`src/Kopilka.App` (`net10.0-windows`, WPF, `Kopilka.exe`), тесты — 420
+зелёных (187 Core + 233 App).
 
 Шаг 0 дал: каркас решения из двух проектов; DI-композицию в точке входа
 (`Microsoft.Extensions.DependencyInjection`); источник времени `IClock`
@@ -716,6 +720,20 @@ WAL включается до миграций и хранится в файле
 последнего открытого месяца. Проверено: сборка 0/0, 381 тест,
 живой прогон демо-режима.
 
+Шаг 7 дал: окно «Настройки» — счёт по умолчанию для новых
+транзакций (`settings.default_account_id`; диалог подставляет его,
+а при удалённом счёте или отсутствии настройки берёт первый) и полное
+удаление данных: после подтверждения файл базы вместе с WAL-спутниками
+стирается, пул соединений закрывается, миграции создают базу заново
+с чистым сидом — справочники возвращаются к предустановленным,
+настройки пусты. Репозиторий настроек `EfSettingsRepository`
+(таблица `settings`, ключ—значение) и `SqliteDataEraser` в Core;
+ошибки удаления (файл занят) показываются причиной, а не падением;
+после закрытия окна настроек перечитываются и журнал, и выпадающий
+список фильтра категорий — удалённая категория не остаётся в фильтре
+(иначе журнал молча пустел бы по несуществующему id). Проверено:
+сборка 0/0, 420 тестов, живой прогон демо-режима.
+
 Документация: `docs/tz.md` — техническое задание (исправлено по
 замечаниям руководителя: раздел «Общие сведения», EF Core); этот
 `readme.md` — источник истины по скоупу; `docs/specs/data-model.md` —
@@ -723,5 +741,5 @@ WAL включается до миграций и хранится в файле
 нормативная спецификация правил движков (разделы `BudgetEngine`,
 `CsvValidator` и `RecurringEngine` готовы).
 
-Следующий шаг — **шаг 7**: настройки — счёт по умолчанию для новых
-транзакций и полное удаление данных с пересозданием пустой базы.
+Следующий шаг — **шаг 8**: демо-режим `--demo` — отдельная база
+с реалистичным месяцем (около 30–40 транзакций, бюджеты, шаблоны).
