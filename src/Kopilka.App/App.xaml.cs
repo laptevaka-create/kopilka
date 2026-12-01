@@ -50,6 +50,15 @@ public partial class App : Application
             using (var context = new KopilkaDbContext(options))
             {
                 context.Database.Migrate();
+
+                // Демо-режим: пустая демо-база заполняется реалистичным
+                // месяцем; заполненная не трогается — начисления уже
+                // в журнале, повторный запуск ничего не дублирует.
+                if (demo)
+                {
+                    Kopilka.Core.Demo.DemoSeeder.Seed(
+                        context, DateOnly.FromDateTime(DateTime.Now));
+                }
             }
         }
         catch (Exception ex)
