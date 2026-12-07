@@ -142,9 +142,13 @@
 | accounts | `Domain.Account` | `EfAccountRepository` : `IAccountRepository` |
 | categories | `Domain.Category` | `EfCategoryRepository` : `ICategoryRepository` |
 | transactions | `Domain.Transaction` | `EfTransactionRepository` : `ITransactionRepository` |
-| budgets | `Domain.Budget` | шаг 4 |
-| recurring | `Domain.RecurringPayment` | шаг 6 |
-| settings | `Domain.Setting` | шаг 7 |
+| budgets | `Domain.Budget` | `EfBudgetRepository` : `IBudgetRepository` |
+| recurring | `Domain.RecurringPayment` | `EfRecurringPaymentRepository` : `IRecurringPaymentRepository` |
+| settings | `Domain.Setting` | `EfSettingsRepository` : `ISettingsRepository` |
+
+Полное удаление данных — `SqliteDataEraser` : `IDataEraser`; начисления
+по шаблонам — `RecurringAccruer` : `IRecurringAccruer`; демонстрационные
+данные — `Demo/DemoSeeder`.
 
 Конфигурация схемы (имена таблиц и столбцов, CHECK, индексы, внешние
 ключи `Restrict`, сид через `HasData`) — в
