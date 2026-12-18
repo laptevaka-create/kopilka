@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- net10.0-windows: ссылка на Kopilka.App возможна только из windows-TFM.
+    <!-- net8.0-windows: ссылка на Kopilka.App возможна только из windows-TFM.
          Сами модели представления WPF-контролов не используют, поэтому
          тесты выполняются без интерфейса — это главный тезис про MVVM. -->
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>

@@ -102,7 +102,7 @@ C# + WPF + MVVM + SQLite, работа полностью локальная.
 Стек MVP:
 
 ```text
-Windows + .NET 10 (net10.0-windows) + WPF + MVVM + SQLite (Entity Framework Core)
+Windows + .NET 8 (net8.0-windows) + WPF + MVVM + SQLite (Entity Framework Core)
 ```
 
 Сторонние пакеты исчерпываются списком:
@@ -137,7 +137,7 @@ Windows + .NET 10 (net10.0-windows) + WPF + MVVM + SQLite (Entity Framework Core
 «Core не знает про UI» проверяемым ограничением, а не комментарием.
 
 > Структура создана на шаге 0 и выросла к шагу 2: `src/Kopilka.Core`
-> (`net10.0`), `src/Kopilka.App` (`net10.0-windows`, на выходе
+> (`net8.0`), `src/Kopilka.App` (`net8.0-windows`, на выходе
 > `Kopilka.exe`), `tests/Kopilka.Core.Tests` + `tests/Kopilka.App.Tests`
 > (xunit). Решение — классический `Kopilka.sln` (не `.slnx`, чтобы
 > открывался любым Visual Studio и любым SDK).
@@ -145,7 +145,7 @@ Windows + .NET 10 (net10.0-windows) + WPF + MVVM + SQLite (Entity Framework Core
 ```text
 Kopilka.sln
 │
-├── src/Kopilka.Core      (net10.0 — переносимое ядро, без WPF и WinAPI)
+├── src/Kopilka.Core      (net8.0 — переносимое ядро, без WPF и WinAPI)
 │   ├── Time            IClock, SystemClock
 │   │                   (функция времени за интерфейсом — движки
 │   │                   тестируются на фиксированных датах)
@@ -168,7 +168,7 @@ Kopilka.sln
 │                       начисления; SqliteDataEraser — полное
 │                       удаление данных
 │
-├── src/Kopilka.App       (net10.0-windows — WPF, оболочка и композиция)
+├── src/Kopilka.App       (net8.0-windows — WPF, оболочка и композиция)
 │   ├── App.xaml.cs     DI-контейнер: регистрация фабрики контекста
 │   │                   и сервисов Core, выбор обычного или демо-режима
 │   │                   (--demo), применение миграций и WAL до окна
@@ -193,11 +193,11 @@ Kopilka.sln
 │                       SettingsWindow, CsvImportReportWindow
 │
 └── tests/
-    ├── Kopilka.Core.Tests  (net10.0, xunit: схема и миграции EF,
+    ├── Kopilka.Core.Tests  (net8.0, xunit: схема и миграции EF,
     │                        репозитории на реальной SQLite-базе,
     │                        включая архитектурный тест, что Core
     │                        не ссылается на Windows-стеки)
-    └── Kopilka.App.Tests   (net10.0-windows, xunit: модели
+    └── Kopilka.App.Tests   (net8.0-windows, xunit: модели
                              представления без UI — репозитории
                              и диалоги подменяются фейками)
 ```
@@ -526,7 +526,8 @@ CSV и регулярные платежи — в конце: они опира�
 
 ## Запуск и сборка
 
-Требования для разработки: .NET 10 SDK.
+Требования для разработки: .NET 8 SDK (проверено на SDK 8.0.428 и 10.0.403;
+целевая платформа — `net8.0` / `net8.0-windows`).
 
 ```powershell
 # запуск из исходников
@@ -560,7 +561,7 @@ Remove-Item "$env:LOCALAPPDATA\Kopilka\*.db*"
 ## Статус
 
 Сейчас: **шаг 9 выполнен, проект завершён**. Решение: `src/Kopilka.Core`
-(`net10.0`), `src/Kopilka.App` (`net10.0-windows`, WPF, `Kopilka.exe`),
+(`net8.0`), `src/Kopilka.App` (`net8.0-windows`, WPF, `Kopilka.exe`),
 тесты — 438 зелёных (203 Core + 235 App).
 
 Шаг 0 дал: каркас решения из двух проектов; DI-композицию в точке входа
@@ -591,7 +592,7 @@ SQLite с миграциями и репозиториями за интерфе
 представления про View не знают; окна `MainWindow` (таблица журнала,
 цвета доходов/расходов) и `AddTransactionWindow`. Тесты моделей
 представления выполняются без UI на подменах репозиториев и диалогов —
-проект `tests/Kopilka.App.Tests` (net10.0-windows). Контрактная часть
+проект `tests/Kopilka.App.Tests` (net8.0-windows). Контрактная часть
 (делегированная и принятая после проверки): пустой месяц, месяцы только
 с доходами или расходами, отрицательное сальдо, февраль обычного
 и високосного года, многократная навигация через границы года, все 12
@@ -777,6 +778,14 @@ WAL включается до миграций и хранится в файле
 бюджеты, шаблоны и настройки. Проверено: сборка 0/0, 438 тестов,
 полный прогон на чистой копии дерева без `bin`/`obj` в конфигурации
 Release (сборка, тесты, запуск `--demo`).
+
+Шаг 10 — приёмка и упаковка: публикация
+`dotnet publish src/Kopilka.App -c Release -r win-x64 --self-contained false`
+(27 файлов, 8,3 МБ), запуск опубликованного `Kopilka.exe` в обычном
+режиме и с `--demo` — оба открываются, базы создаются. Чек-лист
+приёмки по разделу 8 ТЗ — `docs/acceptance.md`: каждый пункт с
+указанием, чем подтверждён (тест, прогон, глазами) и как проверить
+повторно.
 
 **Проект завершён.** Дальше — только сопровождение: правки по
 замечаниям руководителя и ответы на защите.
